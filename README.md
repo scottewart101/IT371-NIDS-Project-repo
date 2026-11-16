@@ -14,6 +14,7 @@ We train machine learning models to label each network connection in the NSL-KDD
 | `data/train_preprocessed.csv.gz`, `data/test_preprocessed.csv.gz` | Preprocessed data: 107 features plus `attack_class` |
 | `figs/` | EDA charts, confusion matrix, and result tables (CSV) |
 | `slides/` | Project Update I and Project Update II decks |
+| `PRESENTATION_SCRIPT.md` | Slide-by-slide script for Scott, Connor, and Jordan |
 
 ## How to run it
 

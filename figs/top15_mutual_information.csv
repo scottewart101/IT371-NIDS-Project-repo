@@ -1,0 +1,16 @@
+,0
+src_bytes,0.715
+diff_srv_rate,0.508
+same_srv_rate,0.471
+dst_bytes,0.462
+dst_host_diff_srv_rate,0.451
+dst_host_srv_count,0.419
+count,0.413
+dst_host_same_srv_rate,0.409
+serror_rate,0.389
+flag_SF,0.388
+flag_S0,0.366
+logged_in,0.317
+dst_host_srv_diff_host_rate,0.262
+dst_host_same_src_port_rate,0.234
+dst_host_count,0.213

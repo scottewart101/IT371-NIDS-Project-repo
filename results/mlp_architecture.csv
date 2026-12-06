@@ -1,0 +1,5 @@
+layer,units,activation
+input,107,-
+hidden 1,128,relu
+hidden 2,64,relu
+output,5,softmax

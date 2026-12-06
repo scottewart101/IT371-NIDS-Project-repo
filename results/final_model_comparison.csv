@@ -1,0 +1,7 @@
+,accuracy,macro_precision,macro_recall,macro_f1,weighted_f1,detection_rate,false_alarm_rate,acc_known_attacks,acc_unseen_attacks
+Logistic Regression,0.7539,0.764,0.5257,0.5272,0.7158,0.6416,0.0725,0.8489,0.2773
+Decision Tree,0.761,0.8055,0.5168,0.5281,0.7194,0.6446,0.0282,0.8578,0.2757
+Random Forest,0.7644,0.7474,0.5118,0.5096,0.7171,0.6314,0.0297,0.8634,0.2683
+XGBoost,0.7943,0.8112,0.5547,0.5771,0.7659,0.704,0.0295,0.8887,0.3208
+MLP (single run),0.8007,0.7998,0.578,0.6073,0.7753,0.7124,0.032,0.8901,0.3528
+MLP ensemble (final),0.7862,0.8143,0.5638,0.5912,0.7582,0.6887,0.0367,0.8793,0.32

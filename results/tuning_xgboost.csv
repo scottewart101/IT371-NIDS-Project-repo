@@ -1,0 +1,7 @@
+max_depth,learning_rate,class_weights,val_accuracy,val_macro_precision,val_macro_recall,val_macro_f1,val_weighted_f1
+4,0.1,balanced,0.9205,0.8765,0.7496,0.7988,0.9197
+8,0.1,balanced,0.9204,0.8772,0.7488,0.7984,0.9196
+6,0.1,balanced,0.9206,0.8683,0.7491,0.7957,0.9198
+6,0.3,balanced,0.9206,0.8651,0.7491,0.7943,0.9196
+6,0.05,balanced,0.9204,0.84,0.7591,0.7906,0.9194
+4,0.1,none,0.92,0.8707,0.7174,0.7696,0.9191

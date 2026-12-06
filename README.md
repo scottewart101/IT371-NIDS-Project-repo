@@ -1,68 +1,56 @@
 # Network Intrusion Detection System (NIDS)
 
 IT 371: Applied AI for IT, George Mason University
-Team: Jordan, Scott, Connor
+Team: Scott Ewart, Connor, Jordan
 
 We train machine learning models to label each network connection in the NSL-KDD dataset as **normal** or as one of four attack families: **DoS, Probe, R2L, or U2R**.
 
-## What's in this repo
+## Final project submission
 
-| Path | Contents |
+| Required item | Where it is |
 | --- | --- |
-| `NIDS_Update_II.ipynb` | EDA, preprocessing, feature selection, and the baseline model. Saved with all outputs. |
-| `data/KDDTrain+.txt`, `data/KDDTest+.txt` | Original NSL-KDD files (125,973 and 22,544 rows, no header row) |
-| `data/train_preprocessed.csv.gz`, `data/test_preprocessed.csv.gz` | Preprocessed data: 107 features plus `attack_class` |
-| `figs/` | EDA charts, confusion matrix, and result tables (CSV) |
-| `slides/` | Project Update I and Project Update II decks |
-| `PRESENTATION_SCRIPT.md` | Slide-by-slide script for Scott, Connor, and Jordan |
+| PowerPoint slides | `slides/NIDS_Final_Presentation.pptx` (PDF copy: `slides/NIDS_Final_Presentation.pdf`). Speaker notes hold the script for each presenter. |
+| All the code | `NIDS_Final_Project.ipynb` (saved with all outputs) and the same code as `NIDS_Final_Project.py` |
+| Input dataset | `data/KDDTrain+.txt`, `data/KDDTest+.txt` (raw NSL-KDD), plus `data/train_preprocessed.csv.gz`, `data/test_preprocessed.csv.gz` |
+| All the results (Word) | `report/NIDS_Final_Results.docx` |
+| Raw result tables and charts | `results/` (CSV + `summary.json`) and `figs/` (PNG) |
+
+Earlier work: `NIDS_Update_Il-FINISHED.ipynb` and `slides/NIDS_Project_Update_I.pptx`, `slides/NIDS_Project_Update_II.pptx`.
+
+## Final results (KDDTest+, never used for training or tuning)
+
+| Model | Accuracy | Macro F1 | Detection rate | False alarm rate |
+| --- | --- | --- | --- | --- |
+| Logistic Regression (baseline) | 75.4% | 0.527 | 64.2% | 7.2% |
+| Decision Tree | 76.1% | 0.528 | 64.5% | 2.8% |
+| Random Forest (tuned) | 76.4% | 0.510 | 63.1% | 3.0% |
+| XGBoost (tuned) | 79.4% | 0.577 | 70.4% | 2.9% |
+| **MLP ensemble (final model)** | **78.6%** | **0.591** | **68.9%** | **3.7%** |
+| MLP + Isolation Forest (hybrid) | n/a | n/a | 74.5% | 4.3% |
+
+* Final model: 5 MLP neural networks (107 → 128 ReLU → 64 ReLU → 5 softmax; Adam, learning rate 0.001, batch size 1024, L2 alpha 0.0001, early stopping) trained on SMOTE-balanced data, with their probabilities averaged.
+* R2L recall rose from 4.9% to 15.7% and U2R recall from 7.5% to 13.0% compared with the baseline.
+* Hyperparameters were tuned on a validation set that holds out 9 whole attack types, so tuning rewards generalization to unseen attacks.
 
 ## How to run it
 
-**Google Colab:** upload `NIDS_Update_II.ipynb` and click **Runtime > Run all**. If the `data/` folder isn't there, the notebook downloads the raw files itself. A full run takes about 2 minutes.
+**Google Colab:** upload `NIDS_Final_Project.ipynb`, run `!pip install -q xgboost imbalanced-learn`, then **Runtime > Run all**. If the `data/` folder isn't there, the notebook downloads the raw files itself. A full run takes about 30 to 40 minutes on a 2-core CPU.
 
 **Locally:**
 
 ```bash
 pip install -r requirements.txt
-jupyter notebook NIDS_Update_II.ipynb
+jupyter notebook NIDS_Final_Project.ipynb
 ```
 
-## Pipeline so far
+## Pipeline
 
-1. **Load:** add the 41 feature names, since the files have no header row
-2. **EDA:** class balance, data quality, summary statistics, skew and outliers, correlations
-3. **Preprocess:**
-   - map 23 raw training labels to 5 classes
-   - drop `num_outbound_cmds` (constant) and `difficulty` (not a traffic feature)
-   - apply log(1 + x) to 14 skewed columns
-   - one-hot encode protocol, service, and flag
-   - Min-Max scale, fit on training data only
-4. **Feature selection:** 41 raw features become 121 after encoding, then 107 after dropping
-   - 5 near-duplicate features (correlation above 0.95)
-   - 9 near-empty one-hot columns
-
-   The remaining features are ranked by mutual information and chi-square.
-5. **Baseline:** Logistic Regression, plus a Decision Tree for reference
-
-## Baseline results
-
-| Metric | Logistic Regression | Decision Tree |
-| --- | --- | --- |
-| 5-fold CV accuracy (KDDTrain+) | 99.1% | 99.8% |
-| Test accuracy (KDDTest+) | 75.4% | 76.1% |
-| Test macro F1 | 0.53 | 0.53 |
-| R2L recall | 4.9% | 5.3% |
-| U2R recall | 7.5% | 8.0% |
-| False alarm rate | 7.2% | 2.8% |
-
-KDDTest+ includes 17 attack types that never appear in training. That gap explains most of the drop from cross-validation to the test set.
-
-## Next steps
-
-- Train Random Forest (primary model), XGBoost, and an MLP neural network
-- Try Isolation Forest as a stretch goal for attacks the classifiers never saw
-- Handle class imbalance with class weights and SMOTE
-- Compare all models on macro F1, recall for each class, and false alarm rate
+1. **EDA:** class balance, data quality, summary statistics, skew and outliers, correlations
+2. **Preprocess:** map labels to 5 classes; drop `num_outbound_cmds` and `difficulty`; log(1 + x) on 14 skewed columns; one-hot encode protocol, service and flag; Min-Max scale (fit on train only); 121 → 107 features
+3. **Split:** official KDDTrain+ / KDDTest+; validation set with 9 attack types held out; SMOTE on training rows only
+4. **Models:** Logistic Regression and Decision Tree baseline, Random Forest, XGBoost, MLP neural network, Isolation Forest
+5. **Tuning:** grid search for Random Forest and XGBoost, staged search for the MLP
+6. **Evaluation:** accuracy, macro precision/recall/F1, per-class recall, confusion matrix, detection and false alarm rates, known vs unseen attacks, sample predictions
 
 ## Data source
 

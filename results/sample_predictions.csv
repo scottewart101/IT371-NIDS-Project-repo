@@ -1,0 +1,11 @@
+,protocol_type,service,src_bytes,label,attack_class,seen_in_training,predicted,confidence,IF_flag,correct
+0,tcp,private,0,neptune,DoS,yes,DoS,100.0,anomaly,yes
+2,tcp,ftp_data,12983,normal,normal,yes,normal,100.0,-,yes
+34,tcp,private,0,satan,Probe,yes,Probe,100.0,anomaly,yes
+28,icmp,ecr_i,520,smurf,DoS,yes,DoS,100.0,anomaly,yes
+7,tcp,telnet,129,guess_passwd,R2L,yes,normal,100.0,-,no
+54,tcp,ftp,160,warezmaster,R2L,yes,R2L,53.7,-,yes
+37,tcp,ftp,220,buffer_overflow,U2R,yes,U2R,99.5,-,yes
+4,tcp,telnet,0,mscan,Probe,no,normal,98.4,anomaly,no
+57,udp,private,105,snmpgetattack,R2L,no,normal,100.0,-,no
+30,tcp,http,76944,apache2,DoS,no,normal,73.0,-,no

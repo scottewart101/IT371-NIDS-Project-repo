@@ -1,0 +1,15 @@
+stage,value,val_macro_f1,val_f1_std,val_accuracy,epochs
+hidden_layer_sizes,"(64,)",0.7603,0.0014,0.9335,61.0
+hidden_layer_sizes,"(128, 64)",0.7862,0.0013,0.9491,33.0
+hidden_layer_sizes,"(256, 128)",0.7817,0.0032,0.9461,31.5
+hidden_layer_sizes,"(256, 128, 64)",0.7823,0.0051,0.9471,27.5
+activation,relu,0.7862,0.0013,0.9491,33.0
+activation,tanh,0.7862,0.0001,0.951,35.5
+learning_rate_init,0.01,0.7792,0.0071,0.9436,29.0
+learning_rate_init,0.001,0.7862,0.0013,0.9491,33.0
+learning_rate_init,0.0003,0.785,0.0014,0.9501,37.5
+batch_size,64,0.766,0.0116,0.931,29.0
+batch_size,256,0.7862,0.0013,0.9491,33.0
+batch_size,1024,0.788,0.0013,0.9509,34.0
+alpha,0.0001,0.788,0.0013,0.9509,34.0
+alpha,0.001,0.7844,0.001,0.9506,42.5

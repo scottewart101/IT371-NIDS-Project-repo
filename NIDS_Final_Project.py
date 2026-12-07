@@ -19,13 +19,6 @@
 
 # ## 0. Setup
 
-# In[1]:
-
-
-# Uncomment on Google Colab if xgboost / imbalanced-learn are missing
-# !pip install -q xgboost imbalanced-learn
-
-
 # In[2]:
 
 

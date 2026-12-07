@@ -541,6 +541,15 @@ xgb_tune
 
 MLP_FIXED = dict(solver="adam", early_stopping=True, validation_fraction=0.1,
                  n_iter_no_change=8, max_iter=100)
+# MLPs are trained on integer-coded labels (le: 0=DoS ... 4=normal, same order scikit-learn uses
+# internally). Older scikit-learn versions (e.g. Google Colab's) crash during early stopping when
+# the labels are strings, so we encode before fit and decode after predict.
+def fit_mlp(X, y, seed, **cfg):
+    return MLPClassifier(random_state=seed, **MLP_FIXED, **cfg).fit(X, le.transform(y))
+
+def mlp_predict(m, X):
+    return le.inverse_transform(m.predict(X))
+
 mlp_cfg = dict(hidden_layer_sizes=(128, 64), activation="relu", learning_rate_init=1e-3,
                batch_size=256, alpha=1e-4)
 STAGES = [("hidden_layer_sizes", [(64,), (128, 64), (256, 128), (256, 128, 64)]),
@@ -554,8 +563,8 @@ def score_cfg(cfg, seeds=(0, 1)):
     if key not in cache:
         f1s, accs, its = [], [], []
         for s in seeds:
-            m = MLPClassifier(random_state=s, **MLP_FIXED, **cfg).fit(X_fit_sm, y_fit_sm)
-            e = evaluate(y_val, m.predict(X_val)); f1s.append(e["macro_f1"]); accs.append(e["accuracy"]); its.append(m.n_iter_)
+            m = fit_mlp(X_fit_sm, y_fit_sm, s, **cfg)
+            e = evaluate(y_val, mlp_predict(m, X_val)); f1s.append(e["macro_f1"]); accs.append(e["accuracy"]); its.append(m.n_iter_)
         cache[key] = (np.mean(f1s), np.std(f1s), np.mean(accs), np.mean(its))
     return cache[key]
 t0 = time.time()
@@ -582,8 +591,8 @@ print("Selected MLP configuration:", mlp_cfg)
 # Imbalance handling check for the selected MLP: no resampling vs SMOTE (same validation set)
 imb_rows = []
 for name, (Xa, ya) in {"no resampling": (X_fit, y_fit), "SMOTE": (X_fit_sm, y_fit_sm)}.items():
-    m = MLPClassifier(random_state=0, **MLP_FIXED, **mlp_cfg).fit(Xa, ya)
-    pv = m.predict(X_val)
+    m = fit_mlp(Xa, ya, 0, **mlp_cfg)
+    pv = mlp_predict(m, X_val)
     rec = pd.Series(precision_recall_fscore_support(y_val, pv, labels=CLASS_ORDER, zero_division=0)[1], index=CLASS_ORDER)
     imb_rows.append({"training data": name, **evaluate(y_val, pv), "R2L_recall": rec["R2L"], "U2R_recall": rec["U2R"]})
 imbalance_tbl = pd.DataFrame(imb_rows).set_index("training data").round(4)
@@ -629,11 +638,11 @@ final_preds["XGBoost"] = le.inverse_transform(xgb.predict(X_test_sel)); timings[
 t0 = time.time()
 mlps, probs, single = [], [], []
 for s in range(5):
-    m = MLPClassifier(random_state=s, **MLP_FIXED, **mlp_cfg).fit(X_train_sm, y_train_sm)
+    m = fit_mlp(X_train_sm, y_train_sm, s, **mlp_cfg)
     mlps.append(m); pr = m.predict_proba(X_test_sel); probs.append(pr)
-    single.append(evaluate(y_test_arr, m.classes_[pr.argmax(1)], full=True))
+    single.append(evaluate(y_test_arr, le.inverse_transform(m.classes_[pr.argmax(1)]), full=True))
 timings["MLP ensemble (final)"] = time.time() - t0
-mlp_classes = mlps[0].classes_
+mlp_classes = le.inverse_transform(mlps[0].classes_)
 final_proba["MLP ensemble (final)"] = np.mean(probs, axis=0)
 final_preds["MLP ensemble (final)"] = mlp_classes[final_proba["MLP ensemble (final)"].argmax(1)]
 final_preds["MLP (single run)"] = mlp_classes[probs[0].argmax(1)]
